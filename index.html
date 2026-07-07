@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELLARY BELVANIA'S ROOM</title>
+    <!-- Import Font Poppins -->
+    <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #050608;
+            color: #9da3b4;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Background Foto & Overlay */
+        .img-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -100;
+            object-fit: cover;
+            filter: brightness(20%) contrast(110%); /* Bikin foto agak gelap biar teks kontras */
+        }
+
+        /* Welcome / Start Screen */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 6, 8, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s;
+            text-align: center;
+            padding: 20px;
+        }
+        #welcome-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .room-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #ffffff;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        .room-subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #ffffff;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+        .btn-start {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            padding: 12px 40px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+        .btn-start:hover {
+            background: #ffffff;
+            color: #050608;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        /* Main Riddle Container */
+        .main-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s;
+        }
+        .main-content.fade-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(10, 12, 16, 0.85);
+            border: 1px solid rgba(128, 0, 32, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+
+        /* CSS Efek Geter saat Salah */
+        .shake-effect {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: #ff4a4a !important;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid rgba(128, 0, 32, 0.2);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #800020;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 0.85rem;
+            color: #4a5160;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        .warning-box {
+            background: rgba(128, 0, 32, 0.15);
+            border-left: 4px solid #800020;
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #b5bbc9;
+            border-radius: 0 6px 6px 0;
+        }
+
+        /* Step/Evidence System */
+        .step-panel {
+            display: none;
+            animation: fadeInStep 0.5s ease forwards;
+        }
+        .step-panel.active {
+            display: block;
+        }
+        @keyframes fadeInStep {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .evidence-title {
+            color: #800020;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .evidence-box {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.02);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+        .evidence-box ul {
+            list-style: none;
+            margin-top: 12px;
+        }
+        .evidence-box li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .evidence-box li::before {
+            content: "»";
+            position: absolute;
+            left: 0;
+            color: #800020;
+            font-weight: bold;
+        }
+        .highlight {
+            font-weight: 600;
+            color: #800020;
+            text-shadow: 0 0 5px rgba(128, 0, 32, 0.2);
+        }
+
+        /* Interface & Input */
+        .step-input-area {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid rgba(128, 0, 32, 0.1);
+            margin-bottom: 20px;
+        }
+        .step-input-area p {
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            color: #71798c;
+        }
+        .single-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(128, 0, 32, 0.3);
+            padding: 12px;
+            color: #fff;
+            font-family: inherit;
+            border-radius: 6px;
+            outline: none;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        .single-input:focus {
+            border-color: #800020;
+            box-shadow: 0 0 10px rgba(128, 0, 32, 0.3);
+        }
+
+        /* Row Input Khusus Step Akhir */
+        .input-group-final {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .link-display {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 1px solid rgba(128, 0, 32, 0.2);
+            overflow-x: auto;
+            white-space: nowrap;
+            letter-spacing: 1px;
+            color: #5c6475;
+        }
+        .link-display span {
+            color: #800020;
+            font-weight: 600;
+        }
+
+        .chances-counter {
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #ff4a4a;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            background: #800020;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s, transform 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-action:hover:not(:disabled) {
+            background: #66001a;
+            box-shadow: 0 0 20px rgba(128, 0, 32, 0.4);
+        }
+        .btn-action:disabled {
+            background: #232731;
+            color: #4e5564;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn-action:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body>
+
+<!-- GANTI DI SINI: Background Foto -->
+<img src="bgriddle.jpg" alt="Background" class="img-bg">
+
+<!-- GANTI DI SINI: Background Music (Tetep disimpen biar dapet backsound setelannya) -->
+<audio id="bg-music" loop>
+    <source src="musicriddle.mp3" type="audio/mp3">
+</audio>
+
+<!-- Welcome Screen -->
+<div id="welcome-screen">
+    <h1 class="room-title">HELLARY BELVANIA’S ROOM</h1>
+    <p class="room-subtitle">welcome, greyson.</p>
+    <button class="btn-start" onclick="startRoom()">Start</button>
+</div>
+
+<!-- Main Riddle Content -->
+<div class="main-content" id="main-content">
+    <div class="container" id="main-container">
+        <div class="header">
+            <h1>🕵️‍♂️ CASE FILE #999: THE SILENT PARADOX </h1>
+            <p> https://$$$$$$$$.com/%%%%%%%
+            /0029VbDPYtxH####dqcb@@@@ </p>
+        </div>
+
+        <div class="warning-box">
+            <strong class="highlight">PERINGATAN:</strong> Seluruh teks instruksi di bawah ini adalah kebohongan yang dirancang oleh pelaku. Jika kalian mengikuti apa yang tertulis mentah-mentah, kalian masuk perangkap. 
+        </div>
+
+        <!-- STEP 1: BUKTI I -->
+        <div id="step-1" class="step-panel active">
+            <h3 class="evidence-title">📝 BUKTI I </h3>
+            <div class="evidence-box">
+                <p><span class="highlight">Pondasi I ($) :</span> Pelaku meninggalkan catatan: <em>'Aku menggunakan TELEGRAM untuk kabur.'</em> Sial, dia berbohong. Hitung saja jumlah huruf dari aplikasi hijau saingannya, lalu ketik ejaan aslinya dengan huruf kecil.</p>
+                <p style="margin-top: 12px;"><span class="highlight">Pondasi II (%) :</span> Dokumen ini disembunyikan di dalam sebuah 'GROUP' rahasia beranggotakan ribuan orang. Sekali lagi, jangan percaya pelakunya. Itu bukan tempat mengobrol, melainkan sebuah wadah penyiaran searah sebanyak 7 huruf kecil.</p>
+            </div>
+            <div class="step-input-area">
+                <p>Masukkan hasil analisis <span class="highlight">Pondasi I ($)</span>:</p>
+                <input type="text" id="temp-in1" class="single-input" placeholder="Analisis 1..." autocomplete="off">
+                <p style="margin-top: 15px;">Masukkan hasil analisis <span class="highlight">Pondasi II (%)</span>:</p>
+                <input type="text" id="temp-in2" class="single-input" placeholder="Analisis 2..." autocomplete="off">
+            </div>
+            <button type="button" class="btn-action" onclick="goToStep(2)">Proceed to Evidence II</button>
+        </div>
+
+        <!-- STEP 2: BUKTI II -->
+        <div id="step-2" class="step-panel">
+            <h3 class="evidence-title">📝 BUKTI II (Kode Tengah)</h3>
+            <div class="evidence-box">
+                <p style="font-style: italic; color: #5c6475; margin-bottom: 8px;">"Abaikan semua petunjuk sains. Fokus pada ego visual."</p>
+                <ul>
+                    <li><span class="highlight">Karakter 1:</span> Cari huruf kapital dari tipe golongan darah yang tidak memiliki antigen, yaitu <span class="highlight">O</span>. Tapi, korban menulis pesan mati: <em>'Aku ingin berada di urutan paling depan saat ajal menjemput.'</em> Ikuti posisi paling depan tersebut.</li>
+                    <li><span class="highlight">Karakter 2:</span> Simbol resmi untuk satuan waktu terkecil dalam fisika adalah <span class="highlight">s</span>. Tapi pelaku sengaja memundurkan skalanya menjadi bentuk huruf kecil dari dimensi waktu '24 jam'. Ambil huruf pertamanya.</li>
+                    <li><span class="highlight">Karakter 3 & 4:</span> Dua huruf kapital ini adalah simbol dari gas tertawa (<span class="highlight">N2O</span>). Tapi ruangan ini sunyi. Yang tersisa hanyalah kata penolakan dua huruf dalam bahasa internasional yang sering diucapkan saat lo ditawari hal yang lo benci.</li>
+                </ul>
+            </div>
+            <div class="step-input-area">
+                <p>Masukkan gabungan 4 <span class="highlight">Kode Tengah (#)</span> hasil analisis:</p>
+                <input type="text" id="temp-in3" class="single-input" placeholder="Masukkan 4 karakter..." autocomplete="off">
+            </div>
+            <button type="button" class="btn-action" onclick="goToStep(3)">Proceed to Evidence III</button>
+        </div>
+
+        <!-- STEP 3: BUKTI III -->
+        <div id="step-3" class="step-panel">
+            <h3 class="evidence-title">📝 BUKTI III (Kode Ujung)</h3>
+            <div class="evidence-box">
+                <p style="font-style: italic; color: #5c6475; margin-bottom: 8px;">"Mata kalian melihat angka, tapi otak kalian harus membaca wujud."</p>
+                <ul>
+                    <li><span class="highlight">Karakter 1:</span> Ketik angka <span class="highlight">4</span> karena itu adalah jumlah sudut di ruangan ini. Tapi tunggu, pelaku menaruh cermin lipat di lantai, membuat angka tersebut tampak seperti huruf kapital pertama dalam sistem abjad. Ketik hurufnya.</li>
+                    <li><span class="highlight">Karakter 2:</span> Aku adalah tiang penyangga yang berdiri sendiri. Di dalam matematika, aku adalah satu-satunya angka yang jika dikalikan dengan angka berapa pun, nilainya sama sekali tidak bertambah maupun berkurang.</li>
+                    <li><span class="highlight">Karakter 3 & 4:</span> Pelaku meninggalkan inisial namanya di dinding: <span class="highlight">R L</span>. Tapi itu adalah distorsi ruang maya. Masukkan dua huruf kapital yang merupakan urutan abjad ke-4 dan ke-7 untuk menghancurkan halusinasinya.</li>
+                </ul>
+            </div>
+            <div class="step-input-area">
+                <p>Masukkan gabungan 4 <span class="highlight">Kode Ujung (@)</span> hasil analisis:</p>
+                <input type="text" id="temp-in4" class="single-input" placeholder="Masukkan 4 karakter..." autocomplete="off">
+            </div>
+            <button type="button" class="btn-action" onclick="goToStep(4)">Compile Decryption</button>
+        </div>
+
+        <!-- STEP 4: FINAL INTERFACE -->
+        <div id="step-4" class="step-panel">
+            <h3 class="evidence-title">🚨 FINAL LINK COMPILATION</h3>
+            <div class="warning-box" style="background: rgba(255,255,255,0.02); border-left-color: #fff; color: #fff;">
+                Sistem mendeteksi kompilasi kode jawaban Anda. Jika seluruhnya benar, tautan rahasia akan terbuka. Pelanggaran batas eror akan mengunci enkripsi selamanya.
+            </div>
+            
+            <div class="link-display">
+                https://<span id="out1">$$$$$$$$</span>.com/<span id="out2">%%%%%%%</span>/0029VbDPYtxH<span id="out3">####</span>dqcb<span id="out4">@@@@</span>
+            </div>
+
+            <div class="input-group-final">
+                <input type="text" id="final-in1" class="single-input" style="text-align:center;" readonly>
+                <input type="text" id="final-in2" class="single-input" style="text-align:center;" readonly>
+                <input type="text" id="final-in3" class="single-input" style="text-align:center;" readonly>
+                <input type="text" id="final-in4" class="single-input" style="text-align:center;" readonly>
+            </div>
+
+            <div class="chances-counter" id="chances-display">
+                DECRYPTION ATTEMPTS REMAINING: 4 / 4
+            </div>
+
+            <button type="button" id="submit-btn" class="btn-action" onclick="validateAndRedirect()">LAUNCH DECRYPTED LINK</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let remainingChances = 4;
+
+    const targetHash = {
+        p1: "d2hhdHNhcHA=", 
+        p2: "Y2hhbm5lbA==", 
+        p3: "QWROTw==",     
+        p4: "QWQxRw=="      
+    };
+
+    function startRoom() {
+        const music = document.getElementById('bg-music');
+        music.play().catch(error => { console.log("Autoplay blocked."); });
+
+        document.getElementById('welcome-screen').classList.add('fade-out');
+        document.getElementById('main-content').classList.add('fade-in');
+    }
+
+    function triggerShake() {
+        const container = document.getElementById('main-container');
+        container.classList.add('shake-effect');
+        setTimeout(() => { container.classList.remove('shake-effect'); }, 400);
+    }
+
+    function goToStep(stepNumber) {
+        if (stepNumber === 2) {
+            if (document.getElementById('temp-in1').value.trim() === "" || document.getElementById('temp-in2').value.trim() === "") {
+                triggerShake();
+                alert("⚠️ Selesaikan teka-teki Bukti I dulu!"); return;
+            }
+        }
+        if (stepNumber === 3) {
+            if (document.getElementById('temp-in3').value.trim() === "") {
+                triggerShake();
+                alert("⚠️ Selesaikan teka-teki Bukti II dulu!"); return;
+            }
+        }
+        if (stepNumber === 4) {
+            if (document.getElementById('temp-in4').value.trim() === "") {
+                triggerShake();
+                alert("⚠️ Selesaikan teka-teki Bukti III dulu!"); return;
+            }
+            
+            document.getElementById('final-in1').value = document.getElementById('temp-in1').value.trim();
+            document.getElementById('final-in2').value = document.getElementById('temp-in2').value.trim();
+            document.getElementById('final-in3').value = document.getElementById('temp-in3').value.trim();
+            document.getElementById('final-in4').value = document.getElementById('temp-in4').value.trim();
+            
+            document.getElementById('out1').innerText = document.getElementById('temp-in1').value.trim();
+            document.getElementById('out2').innerText = document.getElementById('temp-in2').value.trim();
+            document.getElementById('out3').innerText = document.getElementById('temp-in3').value.trim();
+            document.getElementById('out4').innerText = document.getElementById('temp-in4').value.trim();
+        }
+
+        document.querySelectorAll('.step-panel').forEach(panel => panel.classList.remove('active'));
+        document.getElementById('step-' + stepNumber).classList.add('active');
+    }
+
+    function validateAndRedirect() {
+        if (remainingChances <= 0) return;
+
+        const p1 = document.getElementById('final-in1').value;
+        const p2 = document.getElementById('final-in2').value;
+        const p3 = document.getElementById('final-in3').value;
+        const p4 = document.getElementById('final-in4').value;
+
+        const isP1Correct = btoa(p1) === targetHash.p1;
+        const isP2Correct = btoa(p2) === targetHash.p2;
+        const isP3Correct = btoa(p3) === targetHash.p3;
+        const isP4Correct = btoa(p4) === targetHash.p4;
+
+        if (isP1Correct && isP2Correct && isP3Correct && isP4Correct) {
+            alert("🔑 ACCESS GRANTED. DECRYPTION SUCCESSFUL!");
+            const finalLink = `https://${p1}.com/${p2}/0029VbDPYtxH${p3}dqcb${p4}`;
+            window.open(finalLink, '_blank');
+        } else {
+            remainingChances--;
+            document.getElementById('chances-display').innerText = `DECRYPTION ATTEMPTS REMAINING: ${remainingChances} / 4`;
+            
+            triggerShake();
+
+            if (remainingChances > 0) {
+                setTimeout(() => {
+                    alert(`❌ DECRYPTION FAILED! Susunan fragmen kode tidak valid. Sisa kesempatan: ${remainingChances} kali.`);
+                }, 100);
+            } else {
+                setTimeout(() => {
+                    alert("🚨 SYSTEM CRASHED! Terlalu banyak kegagalan enkripsi. Akses Anda dikunci.");
+                    document.getElementById('submit-btn').disabled = true;
+                    document.getElementById('chances-display').innerText = "SYSTEM LOCKED PERMANENTLY.";
+                    document.getElementById('chances-display').style.color = "#800020";
+                }, 100);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
